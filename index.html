@@ -767,7 +767,7 @@ function condGen(specs){
   specs.forEach(function(s){
     var varName=s[0], val=s[1], op=s[2], thr=s[3], yes=s[4], no=s[5];
     var cond = op===">="? val>=thr : op==="<"? val<thr : val===thr;
-    var opText = op===">="?"이상":op==="<"?"보다 작으면":"와(과) 같으면";
+    var opText = op===">="?"이상이면":op==="<"?"보다 작으면":"와(과) 같으면";
     out.push(X("조건 판단","무엇을 말하게 될까요?",
       varName+" = "+val+" · 만약 "+varName+"이(가) "+thr+" "+opText+" '"+yes+"' 말하기, 아니면 '"+no+"' 말하기",
       cond?yes:no,[cond?no:yes,"아무것도 말하지 않기","둘 다 말하기"],
@@ -1249,18 +1249,20 @@ var LEVELS=[
       return [pick(syms),per,times];
     })); };
   }
+  /* [변수,기준,참일 때,거짓일 때,허용 연산자,값 범위] — 연산자 방향이 뜻과 어긋나지 않게 제한 */
   var COND_T=[
-    ["점수",60,"합격","다시 도전"], ["점수",80,"우수","조금 더 연습"],
-    ["목숨",1,"위험해요","괜찮아요"], ["코인",10,"상점 열기","조금 더 모으기"],
-    ["기온",10,"두꺼운 옷","얇은 옷"], ["나이",13,"청소년 요금","어린이 요금"],
-    ["키",130,"탈 수 있어요","탈 수 없어요"], ["남은 시간",0,"게임 끝","계속하기"],
-    ["개수",0,"없어요","있어요"], ["레벨",5,"고수","연습 중"]
+    ["점수",60,"합격","다시 도전",[">="],[30,100]], ["점수",80,"우수","조금 더 연습",[">="],[50,100]],
+    ["목숨",1,"위험해요","괜찮아요",["<","==="],[0,5]], ["코인",10,"상점 열기","조금 더 모으기",[">="],[0,30]],
+    ["기온",10,"두꺼운 옷","얇은 옷",["<"],[-5,25]], ["나이",13,"청소년 요금","어린이 요금",[">="],[5,19]],
+    ["키",130,"탈 수 있어요","탈 수 없어요",[">="],[110,160]], ["남은 시간",0,"게임 끝","계속하기",["==="],[0,30]],
+    ["개수",0,"없어요","있어요",["==="],[0,10]], ["레벨",5,"고수","연습 중",[">="],[1,10]],
+    ["속도",5,"느려요","빨라요",["<"],[1,10]], ["오류 수",0,"완벽해요","고쳐 보세요",["==="],[0,5]]
   ];
   function randCond(n){
     return function(){ return condGen(specs(n,function(){
-      var t=pick(COND_T),thr=t[1],op=pick([">=","<","==="]),val;
-      if(op==="===") val=Math.max(0,thr+pick([-2,-1,0,0,1,3]));
-      else val=Math.max(0,thr+ri(-25,25));
+      var t=pick(COND_T),thr=t[1],op=pick(t[4]),val;
+      if(op==="===") val=thr+pick([0,0,1,2]);
+      else val=ri(t[5][0],t[5][1]);
       return [t[0],val,op,thr,t[2],t[3]];
     })); };
   }
@@ -1619,7 +1621,7 @@ var LEVELS=[
 
   /* ---- 학기별 추가 ---- */
   add("1-1",[randShape(5)],bank("코딩 개념",[
-    ["코딩","컴퓨터에게 일을 시키는 명령을 순서대로 적는 것"],
+    ["코딩","컴퓨터에게 일을 시키는 명령을 순서대로 적는 활동"],
     ["명령","컴퓨터나 로봇에게 하라고 시키는 일"],
     ["순서","일을 차례대로 하는 차례"],
     ["패턴","같은 모양이나 수가 되풀이되는 규칙"],
@@ -1677,7 +1679,7 @@ var LEVELS=[
   ],bank("코딩 개념",[
     ["프로그램","컴퓨터가 할 일을 순서대로 적어 놓은 것"],
     ["명령어","컴퓨터에게 시키는 하나의 지시"],
-    ["소프트웨어","컴퓨터에서 실행되는 프로그램"],
+    ["폴더","파일을 모아 두는 공간"],
     ["하드웨어","컴퓨터의 기계 부분"],
     ["데이터","숫자·글자·그림 같은 정보"],
     ["파일","컴퓨터에 저장해 둔 자료 묶음"],
@@ -1766,7 +1768,7 @@ var LEVELS=[
     function(){ return bank("인공지능 기초",[
       ["인공지능","데이터로 학습해 판단하는 컴퓨터 기술"],
       ["학습","많은 자료에서 패턴을 익히는 과정"],
-      ["데이터","인공지능이 배우는 재료가 되는 자료"],
+      ["학습 데이터","인공지능이 배우는 재료가 되는 자료"],
       ["분류","사진이나 글을 종류별로 나누는 일"],
       ["예측","지금까지의 자료로 앞으로를 짐작하는 일"],
       ["음성 인식","사람의 말을 알아듣는 기술"],
@@ -1779,7 +1781,7 @@ var LEVELS=[
     ["알고리즘","문제를 푸는 순서와 방법"],
     ["디버깅","틀린 곳을 찾아 고치는 일"],
     ["데이터","숫자·글자·그림 같은 정보"],
-    ["인공지능","데이터로 학습해 판단하는 컴퓨터 기술"],
+    ["순서도","알고리즘을 기호와 화살표로 그린 그림"],
     ["프로그램","컴퓨터가 할 일을 순서대로 적어 놓은 것"]
   ]));
 })();
@@ -2397,7 +2399,7 @@ function askNickname(manual,context){
     '<button type="button" data-grade="7">성인</button></div>'+
     '<div class="nick-err" id="nickErr"></div>'+
     '<div class="nick-btns"><button type="button" id="nickLater">나중에</button>'+
-    '<button type="button" id="nickOk" class="nick-ok">시작하기</button></div></div>';
+    '<button type="button" id="nickOk" class="nick-ok">저장하기</button></div></div>';
   document.body.appendChild(wrap);
   var input=document.getElementById("nickInput");
   input.value=kkNickname();
@@ -2646,8 +2648,8 @@ function render(){
   card.querySelector(".coin-bar i").style.width=pct+"%";
   var left=Math.max(0,g.coins-b),week=weekEarned();
   card.querySelector(".coin-goal").innerHTML=(left>0
-    ?"목표 <b>"+fmt(g.coins)+"개</b>까지 <b>"+fmt(left)+"개</b> 남았어요 ("+pct+"%) · 다 모으면 용돈 "+fmt(g.won)+"원!"
-    :"🎉 목표 <b>"+fmt(g.coins)+"개</b> 달성! 부모님께 용돈 "+fmt(g.won)+"원 받으러 가요!")
+    ?"목표 <b>"+fmt(g.coins)+"개</b>까지 <b>"+fmt(left)+"개</b> 남았어요 ("+pct+"%) · 다 모으면 목표 달성!"
+    :"🎉 목표 <b>"+fmt(g.coins)+"개</b> 달성! 정말 대단해요!")
     +"<br>이번 주 "+fmt(week)+"개 모았어요"+(week>=WEEK_GOAL?" · 🏅 주간 목표 달성!":" (주간 목표 "+fmt(WEEK_GOAL)+"개)");
 }
 var syncTimer=null;
@@ -2686,18 +2688,17 @@ function openSettings(){
   var g=goal();
   var m=document.createElement("div");m.className="coin-modal";
   m.innerHTML='<div class="coin-box"><h3>🪙 깡코인 부모 설정</h3>'
-    +'<p style="margin:0;color:#6b7889;font-weight:600;font-size:14px">목표를 정해두면 아이가 진행바를 보면서 모아요. 실제 용돈은 부모님과 약속해서 주는 거예요.</p>'
+    +'<p style="margin:0;color:#6b7889;font-weight:600;font-size:14px">목표를 정해두면 아이가 진행바를 보면서 모아요.</p>'
     +'<label>목표 코인 (개)<input type="number" id="coinGoalCoins" min="10" step="10" value="'+g.coins+'"></label>'
-    +'<label>다 모으면 용돈 (원)<input type="number" id="coinGoalWon" min="0" step="100" value="'+g.won+'"></label>'
     +'<button type="button" class="coin-save" id="coinSave">저장하기</button>'
-    +(bal()>=g.coins?'<button type="button" class="coin-exchange" id="coinExchange">용돈 줬어요 · 코인 '+fmt(g.coins)+'개 차감</button>':"")
+    +(bal()>=g.coins?'<button type="button" class="coin-exchange" id="coinExchange">목표 달성 확인 · 코인 '+fmt(g.coins)+'개 차감</button>':"")
     +'<button type="button" class="coin-cancel" id="coinCancel">닫기</button></div>';
   document.body.appendChild(m);
   m.querySelector("#coinCancel").onclick=function(){m.remove();};
   m.addEventListener("click",function(e){if(e.target===m)m.remove();});
   m.querySelector("#coinSave").onclick=function(){
     var c=Math.max(10,parseInt(m.querySelector("#coinGoalCoins").value,10)||1000);
-    var w=Math.max(0,parseInt(m.querySelector("#coinGoalWon").value,10)||0);
+    var w=g.won;
     storeSet("kk-coin-goal",c+":"+w);render();m.remove();toast("🪙 목표를 정했어요!");
   };
   var ex=m.querySelector("#coinExchange");
